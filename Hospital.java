@@ -11,9 +11,9 @@ abstract class Person {
     public String getName() { return name; }
     public abstract void display();
 }
-class Patient extends Person {
+class patients extends Person {
     private int age;
-    public Patient(int id, String name, int age) {
+    public patients(int id, String name, int age) {
         super(id, name);
         setAge(age);
     }
@@ -38,10 +38,10 @@ class Doctor extends Person {
     }
 }
 class Appointment {
-    private Patient patient;
+    private patients patient;
     private Doctor doctor;
     private String dateTime;
-    public Appointment(Patient patient, Doctor doctor, String dateTime) {
+    public Appointment(patients patient, Doctor doctor, String dateTime) {
         this.patient = patient;
         this.doctor = doctor;
         this.dateTime = dateTime;
@@ -55,7 +55,7 @@ class Appointment {
     }
 }
 public class Hospital {
-    private static ArrayList<Patient> patients = new ArrayList<>();
+    private static ArrayList<patients> patients = new ArrayList<>();
     private static ArrayList<Doctor> doctors = new ArrayList<>();
     private static ArrayList<Appointment> appointments = new ArrayList<>();
     private static Scanner sc = new Scanner(System.in);
@@ -95,7 +95,7 @@ public class Hospital {
         int age = sc.nextInt();
         sc.nextLine();
         int id = patients.size() + 1;
-        patients.add(new Patient(id, name, age));
+        patients.add(new patients(id, name, age));
         System.out.println("Patient added successfully with ID " + id);
     }
     private static void addDoctor() {
@@ -113,10 +113,10 @@ public class Hospital {
             return;
         }
         System.out.println("Select Patient by ID:");
-        for (Patient p : patients) p.display();
+        for (patients p : patients) p.display();
         int pid = sc.nextInt();
         sc.nextLine();
-        Patient selectedPatient = patients.stream().filter(p -> p.getId() == pid).findFirst().orElse(null);
+        patients selectedPatient = patients.stream().filter(p -> p.getId() == pid).findFirst().orElse(null);
         if (selectedPatient == null) {
             System.out.println("Invalid Patient ID.");
             return;
