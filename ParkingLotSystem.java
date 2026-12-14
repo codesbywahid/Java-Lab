@@ -135,3 +135,43 @@ public class ParkingLotSystem {
                 idx = (idx + 1) % capacity;
             }
 }}
+ // Stack (lane / undo / redo) 
+    static class CarStack {
+        Car[] data;
+        int top;
+
+        CarStack(int capacity) { data = new Car[capacity]; top = -1; }
+
+        void push(Car c) { if (top < data.length - 1) data[++top] = c; }
+        Car pop() { return top < 0 ? null : data[top--]; }
+        boolean isEmpty() { return top < 0; }
+    }
+    //  Queue (waiting list) 
+    static class CarQueue {
+        Car[] data;
+        int front, rear, size;
+
+        CarQueue(int capacity) {
+            data = new Car[capacity];
+            front = 0; rear = -1; size = 0;
+        }
+
+        void enqueue(Car c) {
+            if (size == data.length) return;
+            rear = (rear + 1) % data.length;
+            data[rear] = c;
+            size++;
+        }
+
+        Car dequeue() {
+            if (size == 0) return null;
+            Car c = data[front];
+            front = (front + 1) % data.length;
+            size--;
+            return c;
+        }
+
+        Car peek() { return size == 0 ? null : data[front]; }
+        boolean isEmpty() { return size == 0; }
+        int size() { return size; }
+    }
