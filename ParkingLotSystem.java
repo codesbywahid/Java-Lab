@@ -175,3 +175,46 @@ public class ParkingLotSystem {
         boolean isEmpty() { return size == 0; }
         int size() { return size; }
     }
+    // Min-heap 
+    static class PriorityHeap {
+        Car[] heap;
+        int size;
+
+        PriorityHeap(int capacity) { heap = new Car[capacity]; size = 0; }
+
+        void swap(int i, int j) {
+            Car t = heap[i]; heap[i] = heap[j]; heap[j] = t;
+        }
+
+        void insert(Car c) {
+            if (size == heap.length) return;
+            heap[size] = c;
+            int i = size;
+            size++;
+            while (i > 0) {
+                int parent = (i - 1) / 2;
+                if (heap[i].priority() < heap[parent].priority()) {
+                    swap(i, parent);
+                    i = parent;
+                } else break;
+            }
+        }
+        Car extractMin() {
+            if (size == 0) return null;
+            Car top = heap[0];
+            heap[0] = heap[--size];
+            heap[size] = null;
+            int i = 0;
+            while (true) {
+                int l = 2 * i + 1, r = 2 * i + 2, smallest = i;
+                if (l < size && heap[l].priority() < heap[smallest].priority()) smallest = l;
+                if (r < size && heap[r].priority() < heap[smallest].priority()) smallest = r;
+                if (smallest == i) break;
+                swap(i, smallest);
+                i = smallest;
+            }
+            return top;
+        }
+
+        boolean isEmpty() { return size == 0; }
+    }
