@@ -218,3 +218,75 @@ public class ParkingLotSystem {
 
         boolean isEmpty() { return size == 0; }
     }
+     // Insertion sort by plate 
+    static void sortByPlate(Car[] arr) {
+        for (int i = 1; i < arr.length; i++) {
+            Car key = arr[i];
+            int j = i - 1;
+            while (j >= 0 && arr[j].plate.compareTo(key.plate) > 0) {
+                arr[j + 1] = arr[j];
+                j--;
+            }
+            arr[j + 1] = key;
+        }
+    }
+    //Parking lot 
+    static class ParkingLot {
+        SlotList parked;
+        HashTable lookup;
+        CarStack lane, undoStack, redoStack;
+        CarQueue waiting;
+        PriorityHeap priority;
+        int totalSlots, nextSlot;
+
+        ParkingLot(int totalSlots) {
+            this.totalSlots = totalSlots;
+            parked    = new SlotList();
+            lookup    = new HashTable(totalSlots * 2 + 7);
+            lane      = new CarStack(totalSlots);
+            undoStack = new CarStack(200);
+            redoStack = new CarStack(200);
+            waiting   = new CarQueue(100);
+            priority  = new PriorityHeap(totalSlots + 100);
+            nextSlot  = 1;
+        }
+
+        void park(Car c, boolean record) {
+            if (parked.size() >= totalSlots) {
+                waiting.enqueue(c);
+                System.out.println("Lot full -> " + c.plate + " added to waiting queue.");
+                return;
+            }
+            c.slot = nextSlot++;
+            parked.add(c);
+            lookup.put(c.plate, c);
+            lane.push(c);
+            priority.insert(c);
+            if (record) {
+                undoStack.push(c);
+                clearRedo();
+            }
+            System.out.println("Parked " + c.plate + " at slot " + c.slot);
+        }
+
+        Car search(String plate) {
+            return lookup.get(plate);
+        }
+
+        boolean remove(String plate, boolean record) {
+            Car c = lookup.get(plate);
+            if (c == null) return false;
+            lookup.remove(plate);
+            parked.remove(plate);
+            rebuildLane();
+            if (record) {
+                undoStack.push(c);
+                clearRedo();
+            }
+            Car next = waiting.dequeue();
+            if (next != null) {
+                System.out.println("Pulling " + next.plate + " from waiting queue.");
+                park(next, false);
+            }
+            return true;
+        }
