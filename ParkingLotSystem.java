@@ -290,3 +290,86 @@ public class ParkingLotSystem {
             }
             return true;
         }
+        void rebuildLane() {
+            Car[] all = parked.toArray();
+            lane = new CarStack(totalSlots);
+            for (int i = all.length - 1; i >= 0; i--) lane.push(all[i]);
+        }
+
+        void displaySorted() {
+            Car[] arr = parked.toArray();
+            sortByPlate(arr);
+            System.out.println("Plate      Owner              Slot  Hours VIP");
+            for (int i = 0; i < arr.length; i++) {
+                Car c = arr[i];
+                System.out.println(c.plate + "   " + c.owner + "   " + c.slot + "   " + c.hours + "   " + (c.vip ? "YES" : "no"));
+            }
+        }
+
+        void report() {
+            int occupied = parked.size();
+            int free = totalSlots - occupied;
+            int vipCount = 0;
+            long revenue = 0;
+            Car[] arr = parked.toArray();
+            for (int i = 0; i < arr.length; i++) {
+                if (arr[i].vip) vipCount++;
+                revenue += arr[i].hours * 50L;
+            }
+            System.out.println("Total slots: " + totalSlots);
+            System.out.println("Occupied: " + occupied);
+            System.out.println("Free: " + free);
+            System.out.println("VIP parked: " + vipCount);
+            System.out.println("Waiting: " + waiting.size());
+            System.out.println("Revenue: Rs. " + revenue);
+        }
+
+        void processPriority() {
+            System.out.println("Priority service:");
+            int served = 0;
+            while (!priority.isEmpty()) {
+                Car c = priority.extractMin();
+                if (lookup.get(c.plate) != null) {
+                    System.out.println("Serving " + c.plate + " (VIP=" + c.vip + ", hours=" + c.hours + ")");
+                    served++;
+                    if (served >= 5) break;
+                }
+            }
+            if (served == 0) System.out.println("No priority cars.");
+        }
+
+        void undo() {
+            Car c = undoStack.pop();
+            if (c == null) { System.out.println("Nothing to undo."); return; }
+            if (lookup.get(c.plate) != null) {
+                remove(c.plate, false);
+                redoStack.push(c);
+                System.out.println("Undo: removed " + c.plate);
+            } else {
+                park(c, false);
+                redoStack.push(c);
+                System.out.println("Undo: re-parked " + c.plate);
+            }
+        }
+
+        void redo() {
+            Car c = redoStack.pop();
+            if (c == null) { System.out.println("Nothing to redo."); return; }
+            if (lookup.get(c.plate) == null) {
+                park(c, false);
+                undoStack.push(c);
+                System.out.println("Redo: re-parked " + c.plate);
+            } else {
+                remove(c.plate, false);
+                undoStack.push(c);
+                System.out.println("Redo: removed " + c.plate);
+            }
+        }
+
+        void clearRedo() { while (!redoStack.isEmpty()) redoStack.pop(); }
+
+        void showWaiting() {
+            System.out.println("Waiting queue size: " + waiting.size());
+            if (!waiting.isEmpty()) System.out.println("Next: " + waiting.peek().plate);
+        }
+    }
