@@ -373,3 +373,73 @@ public class ParkingLotSystem {
             if (!waiting.isEmpty()) System.out.println("Next: " + waiting.peek().plate);
         }
     }
+        public static void main(String[] args) {
+        ParkingLot lot = new ParkingLot(20);
+
+        // 25 seeded records (20 parked, 5 waiting)
+        lot.park(new Car("ABC-101", "Abdul Wahid", true,  5), false);
+        lot.park(new Car("ABC-102", "Suffiyan",    false, 2), false);
+        lot.park(new Car("ABC-103", "Ibrahim",     false, 7), false);
+        lot.park(new Car("XYZ-201", "Ali",         true,  1), false);
+        lot.park(new Car("XYZ-202", "Hamza",       false, 3), false);
+        lot.park(new Car("XYZ-203", "Bilal",       false, 9), false);
+        lot.park(new Car("LMN-301", "Usman",       true,  4), false);
+        lot.park(new Car("LMN-302", "Talha",       false, 6), false);
+        lot.park(new Car("LMN-303", "Zain",        false, 2), false);
+        lot.park(new Car("QRS-401", "Ahmed",       true, 10), false);
+        lot.park(new Car("QRS-402", "Fahad",       false, 1), false);
+        lot.park(new Car("QRS-403", "Saad",        false, 8), false);
+        lot.park(new Car("TUV-501", "Kashif",      true,  3), false);
+        lot.park(new Car("TUV-502", "Noman",       false, 5), false);
+        lot.park(new Car("TUV-503", "Imran",       false, 7), false);
+        lot.park(new Car("WXY-601", "Rehan",       false, 2), false);
+        lot.park(new Car("WXY-602", "Danish",      false, 4), false);
+        lot.park(new Car("WXY-603", "Salman",      true,  6), false);
+        lot.park(new Car("ZAB-701", "Tariq",       false, 3), false);
+        lot.park(new Car("ZAB-702", "Adnan",       false, 1), false);
+        lot.park(new Car("ZAB-703", "Waleed",      false, 2), false);
+        lot.park(new Car("CDE-801", "Yasir",       true,  4), false);
+        lot.park(new Car("CDE-802", "Junaid",      false, 6), false);
+        lot.park(new Car("CDE-803", "Shahid",      false, 3), false);
+        lot.park(new Car("FGH-901", "Arif",        false, 5), false);
+
+        System.out.println("\n" + lot.parked.size() + " parked, 5 waiting.\n");
+
+        Scanner in = new Scanner(System.in);
+        boolean running = true;
+
+        while (running) {
+            System.out.println("\n1. Park  2. Search  3. Remove  4. Display");
+            System.out.println("5. Report  6. Priority  7. Undo  8. Redo  9. Waiting  0. Exit");
+            System.out.print("Choice: ");
+            String ch = in.nextLine().trim();
+
+            if (ch.equals("1")) {
+                System.out.print("Plate: ");  String p = in.nextLine().trim();
+                System.out.print("Owner: ");  String o = in.nextLine().trim();
+                System.out.print("VIP (y/n): "); boolean v = in.nextLine().trim().equalsIgnoreCase("y");
+                System.out.print("Hours: ");  int h = Integer.parseInt(in.nextLine().trim());
+                lot.park(new Car(p, o, v, h), true);
+
+            } else if (ch.equals("2")) {
+                System.out.print("Plate: ");
+                Car c = lot.search(in.nextLine().trim());
+                if (c == null) System.out.println("Not found.");
+                else System.out.println("Found: " + c.plate + " | " + c.owner + " | slot " + c.slot + " | VIP=" + c.vip + " | hours=" + c.hours);
+
+            } else if (ch.equals("3")) {
+                System.out.print("Plate: ");
+                System.out.println(lot.remove(in.nextLine().trim(), true) ? "Removed." : "Not found.");
+
+            } else if (ch.equals("4")) lot.displaySorted();
+            else if (ch.equals("5")) lot.report();
+            else if (ch.equals("6")) lot.processPriority();
+            else if (ch.equals("7")) lot.undo();
+            else if (ch.equals("8")) lot.redo();
+            else if (ch.equals("9")) lot.showWaiting();
+            else if (ch.equals("0")) running = false;
+            else System.out.println("Invalid.");
+        }
+        System.out.println("Bye.");
+    }
+}
