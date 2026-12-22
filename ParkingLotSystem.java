@@ -1,6 +1,5 @@
 import java.util.Scanner;
 public class ParkingLotSystem {
-    
     static class Car {
         String plate, owner;
         boolean vip;
@@ -14,13 +13,12 @@ public class ParkingLotSystem {
             this.slot = -1;
         }
 
-        // lower value = higher priority
         int priority() {
             if (vip) return 0;
             return 100 - hours;
         }
     }
-    //  Linked list for parked cars 
+
     static class Node {
         Car car;
         Node next;
@@ -33,17 +31,18 @@ public class ParkingLotSystem {
 
         SlotList() { head = null; size = 0; }
 
-        void add(Car c) {
+        void linkedListAdd(Car c) {
             Node n = new Node(c);
             n.next = head;
             head = n;
             size++;
         }
 
-        boolean remove(String plate) {
+        boolean linkedListRemove(String plate) {
             if (head == null) return false;
             if (head.car.plate.equals(plate)) {
-                head = head.next; size--; return true;
+                head = head.next; size--; 
+                return true;
             }
             Node cur = head;
             while (cur.next != null) {
@@ -57,7 +56,7 @@ public class ParkingLotSystem {
             return false;
         }
 
-        Car[] toArray() {
+        Car[] linkedListToArray() {
             Car[] arr = new Car[size];
             Node cur = head;
             int i = 0;
@@ -65,9 +64,10 @@ public class ParkingLotSystem {
             return arr;
         }
 
-        int size() { return size; }
+        int linkedListSize() 
+        { return size; }
     }
-    // Hash table for search 
+
     static class HashTable {
         String[] keys;
         Car[] values;
@@ -79,15 +79,15 @@ public class ParkingLotSystem {
             values = new Car[capacity];
         }
 
-        int hash(String s) {
+        int hashFunction(String s) {
             int h = 0;
             for (int i = 0; i < s.length(); i++) h = (h * 31 + s.charAt(i)) % capacity;
             if (h < 0) h += capacity;
             return h;
         }
 
-        void put(String plate, Car car) {
-            int idx = hash(plate);
+        void hashPut(String plate, Car car) {
+            int idx = hashFunction(plate);
             int start = idx;
             while (keys[idx] != null && !keys[idx].equals(plate)) {
                 idx = (idx + 1) % capacity;
@@ -97,8 +97,8 @@ public class ParkingLotSystem {
             values[idx] = car;
         }
 
-        Car get(String plate) {
-            int idx = hash(plate);
+        Car hashGet(String plate) {
+            int idx = hashFunction(plate);
             int start = idx;
             while (keys[idx] != null) {
                 if (keys[idx].equals(plate)) return values[idx];
@@ -108,14 +108,14 @@ public class ParkingLotSystem {
             return null;
         }
 
-        boolean remove(String plate) {
-            int idx = hash(plate);
+        boolean hashRemove(String plate) {
+            int idx = hashFunction(plate);
             int start = idx;
             while (keys[idx] != null) {
                 if (keys[idx].equals(plate)) {
                     keys[idx] = null;
                     values[idx] = null;
-                    rehashFrom(idx);
+                    hashRehashFrom(idx);
                     return true;
                 }
                 idx = (idx + 1) % capacity;
@@ -124,29 +124,52 @@ public class ParkingLotSystem {
             return false;
         }
 
-        void rehashFrom(int hole) {
+        void hashRehashFrom(int hole) {
             int idx = (hole + 1) % capacity;
             while (keys[idx] != null) {
                 String k = keys[idx];
                 Car v = values[idx];
                 keys[idx] = null;
                 values[idx] = null;
-                put(k, v);
+                hashPut(k, v);
                 idx = (idx + 1) % capacity;
             }
-}}
- // Stack (lane / undo / redo) 
+        }
+    }
+
     static class CarStack {
         Car[] data;
         int top;
 
         CarStack(int capacity) { data = new Car[capacity]; top = -1; }
 
-        void push(Car c) { if (top < data.length - 1) data[++top] = c; }
-        Car pop() { return top < 0 ? null : data[top--]; }
-        boolean isEmpty() { return top < 0; }
+        void stackPush(Car c) { if (top < data.length - 1) data[++top] = c; }
+
+        void stackPushBack(Car c) {
+            if (top >= data.length - 1) return;
+            for (int i = top; i >= 0; i--) data[i + 1] = data[i];
+            data[0] = c;
+            top++;
+        }
+
+        Car stackPop() { return top < 0 ? null : data[top--]; }
+
+        Car stackPopBack() {
+            if (top < 0) return null;
+            Car c = data[0];
+            for (int i = 1; i <= top; i++) data[i - 1] = data[i];
+            data[top] = null;
+            top--;
+            return c;
+        }
+
+        Car stackPeekBack() { return top < 0 ? null : data[0]; }
+
+        boolean stackIsEmpty() { return top < 0; }
+
+        int stackSize() { return top + 1; }
     }
-    //  Queue (waiting list) 
+
     static class CarQueue {
         Car[] data;
         int front, rear, size;
@@ -156,14 +179,14 @@ public class ParkingLotSystem {
             front = 0; rear = -1; size = 0;
         }
 
-        void enqueue(Car c) {
+        void queueEnqueue(Car c) {
             if (size == data.length) return;
             rear = (rear + 1) % data.length;
             data[rear] = c;
             size++;
         }
 
-        Car dequeue() {
+        Car queueDequeue() {
             if (size == 0) return null;
             Car c = data[front];
             front = (front + 1) % data.length;
@@ -171,22 +194,22 @@ public class ParkingLotSystem {
             return c;
         }
 
-        Car peek() { return size == 0 ? null : data[front]; }
-        boolean isEmpty() { return size == 0; }
-        int size() { return size; }
+        Car queuePeek() { return size == 0 ? null : data[front]; }
+        boolean queueIsEmpty() { return size == 0; }
+        int queueSize() { return size; }
     }
-    // Min-heap 
+
     static class PriorityHeap {
         Car[] heap;
         int size;
 
         PriorityHeap(int capacity) { heap = new Car[capacity]; size = 0; }
 
-        void swap(int i, int j) {
+        void heapSwap(int i, int j) {
             Car t = heap[i]; heap[i] = heap[j]; heap[j] = t;
         }
 
-        void insert(Car c) {
+        void heapInsert(Car c) {
             if (size == heap.length) return;
             heap[size] = c;
             int i = size;
@@ -194,12 +217,13 @@ public class ParkingLotSystem {
             while (i > 0) {
                 int parent = (i - 1) / 2;
                 if (heap[i].priority() < heap[parent].priority()) {
-                    swap(i, parent);
+                    heapSwap(i, parent);
                     i = parent;
                 } else break;
             }
         }
-        Car extractMin() {
+
+        Car heapExtractMin() {
             if (size == 0) return null;
             Car top = heap[0];
             heap[0] = heap[--size];
@@ -210,16 +234,16 @@ public class ParkingLotSystem {
                 if (l < size && heap[l].priority() < heap[smallest].priority()) smallest = l;
                 if (r < size && heap[r].priority() < heap[smallest].priority()) smallest = r;
                 if (smallest == i) break;
-                swap(i, smallest);
+                heapSwap(i, smallest);
                 i = smallest;
             }
             return top;
         }
 
-        boolean isEmpty() { return size == 0; }
+        boolean heapIsEmpty() { return size == 0; }
     }
-     // Insertion sort by plate 
-    static void sortByPlate(Car[] arr) {
+
+    static void insertionSortByPlate(Car[] arr) {
         for (int i = 1; i < arr.length; i++) {
             Car key = arr[i];
             int j = i - 1;
@@ -230,7 +254,7 @@ public class ParkingLotSystem {
             arr[j + 1] = key;
         }
     }
-    //Parking lot 
+
     static class ParkingLot {
         SlotList parked;
         HashTable lookup;
@@ -252,53 +276,76 @@ public class ParkingLotSystem {
         }
 
         void park(Car c, boolean record) {
-            if (parked.size() >= totalSlots) {
-                waiting.enqueue(c);
+            if (parked.linkedListSize() >= totalSlots) {
+                waiting.queueEnqueue(c);
                 System.out.println("Lot full -> " + c.plate + " added to waiting queue.");
                 return;
             }
             c.slot = nextSlot++;
-            parked.add(c);
-            lookup.put(c.plate, c);
-            lane.push(c);
-            priority.insert(c);
+            parked.linkedListAdd(c);
+            lookup.hashPut(c.plate, c);
+            lane.stackPush(c);
+            priority.heapInsert(c);
             if (record) {
-                undoStack.push(c);
+                undoStack.stackPush(c);
                 clearRedo();
             }
             System.out.println("Parked " + c.plate + " at slot " + c.slot);
         }
 
+        void parkAtBack(Car c) {
+            if (parked.linkedListSize() >= totalSlots) {
+                waiting.queueEnqueue(c);
+                System.out.println("Lot full -> " + c.plate + " added to waiting queue.");
+                return;
+            }
+            c.slot = nextSlot++;
+            parked.linkedListAdd(c);
+            lookup.hashPut(c.plate, c);
+            lane.stackPushBack(c);
+            priority.heapInsert(c);
+            System.out.println("Parked " + c.plate + " at slot " + c.slot + " (back)");
+        }
+
         Car search(String plate) {
-            return lookup.get(plate);
+            return lookup.hashGet(plate);
         }
 
         boolean remove(String plate, boolean record) {
-            Car c = lookup.get(plate);
+            Car c = lookup.hashGet(plate);
             if (c == null) return false;
-            lookup.remove(plate);
-            parked.remove(plate);
+            lookup.hashRemove(plate);
+            parked.linkedListRemove(plate);
             rebuildLane();
             if (record) {
-                undoStack.push(c);
+                undoStack.stackPush(c);
                 clearRedo();
             }
-            Car next = waiting.dequeue();
+            Car next = waiting.queueDequeue();
             if (next != null) {
                 System.out.println("Pulling " + next.plate + " from waiting queue.");
                 park(next, false);
             }
             return true;
         }
+
+        Car removeFromBack() {
+            Car c = lane.stackPopBack();
+            if (c == null) return null;
+            lookup.hashRemove(c.plate);
+            parked.linkedListRemove(c.plate);
+            return c;
+        }
+
         void rebuildLane() {
-            Car[] all = parked.toArray();
+            Car[] all = parked.linkedListToArray();
             lane = new CarStack(totalSlots);
-            for (int i = all.length - 1; i >= 0; i--) lane.push(all[i]);
+            for (int i = all.length - 1; i >= 0; i--) lane.stackPush(all[i]);
         }
 
         void displaySorted() {
-            Car[] arr = parked.toArray();
-            sortByPlate(arr);
+            Car[] arr = parked.linkedListToArray();
+            insertionSortByPlate(arr);
             System.out.println("Plate      Owner              Slot  Hours VIP");
             for (int i = 0; i < arr.length; i++) {
                 Car c = arr[i];
@@ -307,11 +354,11 @@ public class ParkingLotSystem {
         }
 
         void report() {
-            int occupied = parked.size();
+            int occupied = parked.linkedListSize();
             int free = totalSlots - occupied;
             int vipCount = 0;
             long revenue = 0;
-            Car[] arr = parked.toArray();
+            Car[] arr = parked.linkedListToArray();
             for (int i = 0; i < arr.length; i++) {
                 if (arr[i].vip) vipCount++;
                 revenue += arr[i].hours * 50L;
@@ -320,16 +367,16 @@ public class ParkingLotSystem {
             System.out.println("Occupied: " + occupied);
             System.out.println("Free: " + free);
             System.out.println("VIP parked: " + vipCount);
-            System.out.println("Waiting: " + waiting.size());
+            System.out.println("Waiting: " + waiting.queueSize());
             System.out.println("Revenue: Rs. " + revenue);
         }
 
         void processPriority() {
             System.out.println("Priority service:");
             int served = 0;
-            while (!priority.isEmpty()) {
-                Car c = priority.extractMin();
-                if (lookup.get(c.plate) != null) {
+            while (!priority.heapIsEmpty()) {
+                Car c = priority.heapExtractMin();
+                if (lookup.hashGet(c.plate) != null) {
                     System.out.println("Serving " + c.plate + " (VIP=" + c.vip + ", hours=" + c.hours + ")");
                     served++;
                     if (served >= 5) break;
@@ -339,44 +386,44 @@ public class ParkingLotSystem {
         }
 
         void undo() {
-            Car c = undoStack.pop();
+            Car c = undoStack.stackPop();
             if (c == null) { System.out.println("Nothing to undo."); return; }
-            if (lookup.get(c.plate) != null) {
+            if (lookup.hashGet(c.plate) != null) {
                 remove(c.plate, false);
-                redoStack.push(c);
+                redoStack.stackPush(c);
                 System.out.println("Undo: removed " + c.plate);
             } else {
                 park(c, false);
-                redoStack.push(c);
+                redoStack.stackPush(c);
                 System.out.println("Undo: re-parked " + c.plate);
             }
         }
 
         void redo() {
-            Car c = redoStack.pop();
+            Car c = redoStack.stackPop();
             if (c == null) { System.out.println("Nothing to redo."); return; }
-            if (lookup.get(c.plate) == null) {
+            if (lookup.hashGet(c.plate) == null) {
                 park(c, false);
-                undoStack.push(c);
+                undoStack.stackPush(c);
                 System.out.println("Redo: re-parked " + c.plate);
             } else {
                 remove(c.plate, false);
-                undoStack.push(c);
+                undoStack.stackPush(c);
                 System.out.println("Redo: removed " + c.plate);
             }
         }
 
-        void clearRedo() { while (!redoStack.isEmpty()) redoStack.pop(); }
+        void clearRedo() { while (!redoStack.stackIsEmpty()) redoStack.stackPop(); }
 
         void showWaiting() {
-            System.out.println("Waiting queue size: " + waiting.size());
-            if (!waiting.isEmpty()) System.out.println("Next: " + waiting.peek().plate);
+            System.out.println("Waiting queue size: " + waiting.queueSize());
+            if (!waiting.queueIsEmpty()) System.out.println("Next: " + waiting.queuePeek().plate);
         }
     }
-        public static void main(String[] args) {
+
+    public static void main(String[] args) {
         ParkingLot lot = new ParkingLot(20);
 
-        // 25 seeded records (20 parked, 5 waiting)
         lot.park(new Car("ABC-101", "Abdul Wahid", true,  5), false);
         lot.park(new Car("ABC-102", "Suffiyan",    false, 2), false);
         lot.park(new Car("ABC-103", "Ibrahim",     false, 7), false);
@@ -403,7 +450,7 @@ public class ParkingLotSystem {
         lot.park(new Car("CDE-803", "Shahid",      false, 3), false);
         lot.park(new Car("FGH-901", "Arif",        false, 5), false);
 
-        System.out.println("\n" + lot.parked.size() + " parked, 5 waiting.\n");
+        System.out.println("\n" + lot.parked.linkedListSize() + " parked, 5 waiting.\n");
 
         Scanner in = new Scanner(System.in);
         boolean running = true;
@@ -411,6 +458,7 @@ public class ParkingLotSystem {
         while (running) {
             System.out.println("\n1. Park  2. Search  3. Remove  4. Display");
             System.out.println("5. Report  6. Priority  7. Undo  8. Redo  9. Waiting  0. Exit");
+            System.out.println("10. Park at Back  11. Remove from Back  12. Peek Back");
             System.out.print("Choice: ");
             String ch = in.nextLine().trim();
 
@@ -437,7 +485,25 @@ public class ParkingLotSystem {
             else if (ch.equals("7")) lot.undo();
             else if (ch.equals("8")) lot.redo();
             else if (ch.equals("9")) lot.showWaiting();
-            else if (ch.equals("0")) running = false;
+
+            else if (ch.equals("10")) {
+                System.out.print("Plate: ");  String p = in.nextLine().trim();
+                System.out.print("Owner: ");  String o = in.nextLine().trim();
+                System.out.print("VIP (y/n): "); boolean v = in.nextLine().trim().equalsIgnoreCase("y");
+                System.out.print("Hours: ");  int h = Integer.parseInt(in.nextLine().trim());
+                lot.parkAtBack(new Car(p, o, v, h));
+
+            } else if (ch.equals("11")) {
+                Car c = lot.removeFromBack();
+                if (c == null) System.out.println("Lane empty.");
+                else System.out.println("Removed from back: " + c.plate);
+
+            } else if (ch.equals("12")) {
+                Car c = lot.lane.stackPeekBack();
+                if (c == null) System.out.println("Lane empty.");
+                else System.out.println("Back car: " + c.plate + " | " + c.owner);
+
+            } else if (ch.equals("0")) running = false;
             else System.out.println("Invalid.");
         }
         System.out.println("Bye.");
