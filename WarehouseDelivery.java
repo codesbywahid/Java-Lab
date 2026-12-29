@@ -30,5 +30,31 @@ public class WarehouseDelivery {
             System.out.println();
         }
     }
+    
+    // DFS traversal: records each reachable warehouse once.
+    private void dfs(int u, boolean[] visited, List<Integer> reached) {
+        visited[u] = true;
+        reached.add(u);
+        for (int v = 0; v < n; v++)
+            if (matrix[u][v] > 0 && !visited[v]) dfs(v, visited, reached);
+    }
 
-}
+    public List<Integer> reachableFrom(int start) {
+        List<Integer> reached = new ArrayList<>();
+        dfs(start, new boolean[n], reached);
+        return reached;
+    }
+
+    // Backtracking DFS: prints every simple path (no repeated warehouse).
+    public void printAllPaths(int u, boolean[] onPath, String path, int km) {
+        onPath[u] = true;
+        for (int v = 0; v < n; v++) {
+            if (matrix[u][v] > 0 && !onPath[v]) {
+                String next = path + " -> " + v;
+                int total = km + matrix[u][v];
+                System.out.println("  " + next + "  (" + total + " km)");
+                printAllPaths(v, onPath, next, total);
+            }
+        }
+        onPath[u] = false;   // backtrack
+    }
