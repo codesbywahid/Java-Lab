@@ -58,3 +58,28 @@ public class WarehouseDelivery {
         }
         onPath[u] = false;   // backtrack
     }
+
+    // Binary Search on a sorted list; returns index or -1.
+    public static int binarySearch(List<Integer> list, int key) {
+        int low = 0, high = list.size() - 1;
+        while (low <= high) {
+            int mid = (low + high) / 2;
+            if (list.get(mid) == key) return mid;
+            if (list.get(mid) < key) low = mid + 1;
+            else high = mid - 1;
+        }
+        return -1;
+    }
+
+    // Reads an integer, asking again if the input is not a number.
+    private static int readInt(Scanner in, String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            String s = in.nextLine().trim();
+            try {
+                return Integer.parseInt(s);
+            } catch (NumberFormatException e) {
+                System.out.println("Please enter a whole number.");
+            }
+        }
+    }
