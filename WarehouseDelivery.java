@@ -83,3 +83,34 @@ public class WarehouseDelivery {
             }
         }
     }
+    public static void main(String[] args) {
+        WarehouseDelivery g = new WarehouseDelivery(5);
+        g.addRoad(0, 1, 5);
+        g.addRoad(0, 2, 10);
+        g.addRoad(1, 3, 3);
+        g.addRoad(2, 3, 1);
+        g.addRoad(3, 4, 2);
+        g.printMatrix();
+
+        Scanner in = new Scanner(System.in);
+        int start = readInt(in, "\nEnter starting warehouse (0-4): ");
+        while (start < 0 || start >= g.n)
+            start = readInt(in, "Invalid ID. Enter 0-4: ");
+
+        List<Integer> reached = g.reachableFrom(start);
+        System.out.println("DFS visiting order: " + reached);
+
+        System.out.println("All paths from warehouse " + start + ":");
+        g.printAllPaths(start, new boolean[g.n], String.valueOf(start), 0);
+
+        Collections.sort(reached);
+        System.out.println("Sorted reachable list: " + reached);
+
+        int target = readInt(in, "\nEnter warehouse ID to search: ");
+        int index = binarySearch(reached, target);
+        if (index >= 0)
+            System.out.println("Warehouse " + target + " found at index " + index + ".");
+        else
+            System.out.println("Warehouse " + target + " is not reachable or does not exist.");
+    }
+}
